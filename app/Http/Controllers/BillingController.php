@@ -9,6 +9,7 @@ use App\Models\Invoice;
 use App\Models\User;
 use App\Services\BillingService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use LogicException;
 
 class BillingController
@@ -17,7 +18,7 @@ class BillingController
         StorePaymentRequest $request,
         Invoice $invoice,
         BillingService $billingService,
-    ): JsonResponse {
+    ): JsonResponse|RedirectResponse {
         $staffUser = $request->user();
 
         if (! $staffUser instanceof User) {
@@ -30,6 +31,12 @@ class BillingController
             $staffUser,
             $validated['payment_method'],
         );
+
+        if (! $request->expectsJson()) {
+            return redirect()
+                ->back()
+                ->with('success', "Payment {$payment->receipt_number} recorded successfully.");
+        }
 
         return response()->json([
             'payment' => $payment,

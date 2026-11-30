@@ -28,6 +28,7 @@ class PaymentReceiptController
                 && (
                     (string) $payment->received_by === (string) $userId
                     || (string) $student?->user_id === (string) $userId
+                    || $user?->can('view-all-ledgers') === true
                 ),
             Response::HTTP_FORBIDDEN,
         );
